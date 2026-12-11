@@ -90,7 +90,7 @@ except Exception:
 # التحديث اتنزّل فعلاً وبيشتغل؛ لو ظهر رقم قديم، الملف على السيرفر لسه مش متبدّل.
 BUILD_VERSION = "2026-12-11-app1"
 
-BOT_TOKEN        = "8781739481:AAF_q3uMQCM7ArG087yRZtKRIk_sADfEOzw"
+BOT_TOKEN        = "8551384753:AAFTkujuNYYxboKmdjSMRnVRbdZXGT9tIwg"
 # ⚠️ التوكن ده كان مكتوب صريح في الملف اللي رفعته. اعمل /revoke من BotFather
 # وهات توكن جديد أول ما تشتغل بالبوت، عشان أي حد شاف الملف القديم يقدر يتحكم فيه.
 
