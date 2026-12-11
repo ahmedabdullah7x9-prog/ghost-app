@@ -2,78 +2,169 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ghost</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-  :root {
-    --bg: var(--tg-theme-bg-color, #17181c);
-    --fg: var(--tg-theme-text-color, #f5f5f5);
-    --hint: var(--tg-theme-hint-color, #8b8f99);
-    --btn: var(--tg-theme-button-color, #4f7cff);
-    --btn-fg: var(--tg-theme-button-text-color, #ffffff);
-    --card: var(--tg-theme-secondary-bg-color, #22242a);
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; padding: 20px 16px; background: var(--bg); color: var(--fg);
-         font-family: system-ui, sans-serif; }
-  h1 { font-size: 22px; margin: 0 0 4px; }
-  p.hint { color: var(--hint); font-size: 14px; margin: 0 0 18px; line-height: 1.6; }
-  .card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
-  input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid transparent;
-          background: var(--bg); color: var(--fg); font-size: 15px; }
-  input:focus { outline: none; border-color: var(--btn); }
-  .modes { display: flex; gap: 10px; margin-top: 12px; }
-  .mode { flex: 1; padding: 12px; border-radius: 12px; border: 1px solid var(--hint);
-          background: transparent; color: var(--fg); font-size: 15px; }
-  .mode.on { background: var(--btn); color: var(--btn-fg); border-color: var(--btn); }
-  button.go { width: 100%; padding: 15px; border: 0; border-radius: 14px; background: var(--btn);
-              color: var(--btn-fg); font-size: 16px; font-weight: 600; }
-  #err { color: #ff6b6b; font-size: 14px; min-height: 20px; margin-top: 10px; }
-  .foot { color: var(--hint); font-size: 12px; text-align: center; margin-top: 18px; }
+:root{
+  --bg:var(--tg-theme-bg-color,#0f1116);
+  --fg:var(--tg-theme-text-color,#f2f4f8);
+  --hint:var(--tg-theme-hint-color,#8c93a3);
+  --card:var(--tg-theme-secondary-bg-color,#191c24);
+  --btn:var(--tg-theme-button-color,#5b8cff);
+  --btn-fg:var(--tg-theme-button-text-color,#ffffff);
+  --ok:#34d399; --err:#f87171;
+  --line:rgba(255,255,255,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+body{min-height:100vh;padding:18px 16px 28px;display:flex;flex-direction:column;gap:16px}
+.head{display:flex;align-items:center;gap:12px}
+.logo{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-size:24px;background:linear-gradient(135deg,#7c5cff,#2fb8ff);box-shadow:0 8px 24px rgba(91,140,255,.35)}
+.head h1{font-size:20px;margin:0}
+.head p{margin:2px 0 0;font-size:13px;color:var(--hint)}
+.card{background:var(--card);border-radius:18px;padding:14px;border:1px solid var(--line)}
+.label{font-size:13px;color:var(--hint);margin:0 0 8px}
+.field{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:14px;padding:6px 6px 6px 12px;border:1px solid var(--line);transition:border-color .2s}
+.field:focus-within{border-color:var(--btn)}
+.field input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--fg);font-size:15px;padding:10px 0;direction:ltr;text-align:left}
+.field input::placeholder{color:var(--hint)}
+.pill{border:0;border-radius:10px;padding:9px 12px;font-size:13px;background:var(--card);color:var(--fg);white-space:nowrap}
+.clear{width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--hint);font-size:18px}
+.chip{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 10px;border-radius:999px;font-size:13px;background:var(--bg);color:var(--hint);border:1px solid var(--line);opacity:0;transform:translateY(-4px);transition:.2s}
+.chip.show{opacity:1;transform:none;color:var(--ok)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;background:var(--bg);padding:5px;border-radius:14px;border:1px solid var(--line)}
+.seg button{border:0;background:transparent;color:var(--hint);padding:12px 8px;border-radius:10px;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:2px;transition:.2s}
+.seg button small{font-size:11px;opacity:.8}
+.seg button.on{background:var(--btn);color:var(--btn-fg);box-shadow:0 6px 16px rgba(91,140,255,.3)}
+.go{width:100%;border:0;border-radius:16px;padding:16px;font-size:16px;font-weight:700;background:var(--btn);color:var(--btn-fg);box-shadow:0 10px 28px rgba(91,140,255,.35);transition:transform .1s,opacity .2s}
+.go:active{transform:scale(.98)}
+.go:disabled{opacity:.55;box-shadow:none}
+.msg{min-height:22px;font-size:14px;text-align:center;color:var(--err);margin:0}
+.msg.shake{animation:shake .35s}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.steps{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--hint)}
+.num{flex:0 0 22px;height:22px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:12px;color:var(--fg);border:1px solid var(--line)}
+.plats{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:12px;color:var(--hint);margin-top:auto;padding-top:8px}
+.plats span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 9px}
 </style>
 </head>
 <body>
-<h1>👻 Ghost</h1>
-<p class="hint">الصق الرابط واختار فيديو أو صوت، والبوت هيبعتلك الملف في الشات.</p>
-
-<div class="card">
-  <input id="url" type="url" inputmode="url" dir="ltr" placeholder="https://..." autocomplete="off">
-  <div class="modes">
-    <button class="mode on" data-mode="video">🎬 فيديو</button>
-    <button class="mode" data-mode="audio">🎵 صوت</button>
+<div class="head">
+  <div class="logo">👻</div>
+  <div>
+    <h1>Ghost</h1>
+    <p>حمّل فيديو أو صوت من أي منصة</p>
   </div>
 </div>
 
-<button class="go" id="go">تحميل</button>
-<div id="err"></div>
-<div class="foot">TikTok · Instagram · YouTube · Pinterest · X · Facebook</div>
+<div class="card">
+  <p class="label">الصق الرابط هنا</p>
+  <div class="field">
+    <input id="url" type="url" inputmode="url" autocomplete="off" placeholder="https://..." aria-label="رابط">
+    <button class="pill" id="paste" type="button">📋 لصق</button>
+    <button class="clear" id="clear" type="button" aria-label="مسح" hidden>✕</button>
+  </div>
+  <div class="chip" id="chip"></div>
+
+  <div class="seg" role="tablist">
+    <button class="on" data-mode="video" type="button">🎬 فيديو<small>بجودة عالية</small></button>
+    <button data-mode="audio" type="button">🎵 صوت<small>MP3 بجودة عالية</small></button>
+  </div>
+</div>
+
+<button class="go" id="go" type="button">تحميل</button>
+<p class="msg" id="msg" aria-live="polite"></p>
+
+<div class="card">
+  <p class="label" style="margin-bottom:12px">إزاي بيشتغل؟</p>
+  <ol class="steps">
+    <li><span class="num">1</span><span>اختار فيديو أو صوت</span></li>
+    <li><span class="num">2</span><span>اضغط تحميل، والتطبيق هيقفل لوحده</span></li>
+    <li><span class="num">3</span><span>الملف هيوصلك في الشات مع البوت</span></li>
+  </ol>
+</div>
+
+<div class="plats">
+  <span>TikTok</span><span>Instagram</span><span>YouTube</span><span>Pinterest</span><span>X</span><span>Facebook</span>
+</div>
 
 <script>
-  const tg = window.Telegram.WebApp;
-  tg.ready();
-  tg.expand();
+const tg = window.Telegram && window.Telegram.WebApp;
+const $ = (id) => document.getElementById(id);
+const urlInput = $("url"), go = $("go"), msg = $("msg"), chip = $("chip"), clearBtn = $("clear");
+let mode = "video";
 
-  let mode = "video";
-  document.querySelectorAll(".mode").forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll(".mode").forEach(b => b.classList.remove("on"));
-      btn.classList.add("on");
-      mode = btn.dataset.mode;
-    };
-  });
+if (tg) { tg.ready(); tg.expand(); }
+const haptic = (t) => { try { tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred(t); } catch (_) {} };
 
-  document.getElementById("go").onclick = () => {
-    const url = document.getElementById("url").value.trim();
-    const err = document.getElementById("err");
-    if (!/^https?:\/\/\S+$/i.test(url)) {
-      err.textContent = "الرابط مش صح، اتأكد إنه بيبدأ بـ https://";
-      return;
-    }
-    err.textContent = "";
-    // بيبعت البيانات للبوت وبيقفل التطبيق — الملف بيوصل في الشات
-    tg.sendData(JSON.stringify({ url, mode }));
+const PLATFORMS = [
+  [/tiktok\.com/i, "TikTok", "🎵"],
+  [/instagram\.com|instagr\.am/i, "Instagram", "📸"],
+  [/youtube\.com|youtu\.be/i, "YouTube", "▶️"],
+  [/pinterest\.|pin\.it/i, "Pinterest", "📌"],
+  [/twitter\.com|x\.com/i, "X", "✖️"],
+  [/facebook\.com|fb\.watch/i, "Facebook", "👍"],
+];
+
+function detect(u) {
+  for (const [re, name, icon] of PLATFORMS) if (re.test(u)) return { name, icon };
+  return null;
+}
+
+function showError(text) {
+  msg.textContent = text;
+  msg.classList.remove("shake");
+  void msg.offsetWidth;
+  msg.classList.add("shake");
+  haptic("error");
+}
+
+function refreshChip() {
+  const v = urlInput.value.trim();
+  clearBtn.hidden = !v;
+  const p = v ? detect(v) : null;
+  if (p) { chip.textContent = `${p.icon} ${p.name}`; chip.classList.add("show"); }
+  else { chip.textContent = ""; chip.classList.remove("show"); }
+}
+
+urlInput.addEventListener("input", () => { msg.textContent = ""; refreshChip(); });
+
+clearBtn.onclick = () => { urlInput.value = ""; refreshChip(); urlInput.focus(); };
+
+$("paste").onclick = async () => {
+  try {
+    const t = await navigator.clipboard.readText();
+    if (t) { urlInput.value = t.trim(); refreshChip(); haptic("light"); }
+    else showError("مفيش حاجة في الحافظة");
+  } catch (_) {
+    showError("اضغط مطولاً على الخانة واختار لصق");
+    urlInput.focus();
+  }
+};
+
+document.querySelectorAll(".seg button").forEach((b) => {
+  b.onclick = () => {
+    document.querySelectorAll(".seg button").forEach((x) => x.classList.remove("on"));
+    b.classList.add("on");
+    mode = b.dataset.mode;
+    haptic("light");
   };
+});
+
+go.onclick = () => {
+  const url = urlInput.value.trim();
+  if (!/^https?:\/\/\S+$/i.test(url)) return showError("الرابط مش صح، لازم يبدأ بـ https://");
+  if (!detect(url)) return showError("المنصة دي مش مدعومة حالياً");
+  if (!tg || typeof tg.sendData !== "function") return showError("افتح التطبيق من البوت عشان تحمّل");
+  msg.textContent = "";
+  go.disabled = true;
+  go.textContent = "جاري الإرسال...";
+  haptic("medium");
+  tg.sendData(JSON.stringify({ url, mode }));
+  setTimeout(() => { go.disabled = false; go.textContent = "تحميل"; }, 4000);
+};
 </script>
 </body>
 </html>
